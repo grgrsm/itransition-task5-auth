@@ -1,0 +1,46 @@
+@model UserListViewModel
+@{
+    (string Key, string Title)[] columns = [("name", "Name"), ("email", "Email"), ("login", "Last login"), ("status", "Status")];
+}
+<form id="bulk" method="post" data-has-unverified="@(Model.Users.Any(u => u.Status == UserStatus.Unverified) ? "1" : "")">
+  @Html.AntiForgeryToken()
+  <div class="d-flex flex-wrap gap-2 p-2 bg-light border-bottom" role="toolbar" aria-label="User actions">
+    <button class="btn btn-outline-dark" asp-action="Block" id="block" disabled><i class="bi bi-lock-fill"></i> Block</button>
+    <span data-bs-toggle="tooltip" title="Unblock"><button class="btn btn-outline-dark" asp-action="Unblock" id="unblock" aria-label="Unblock" disabled><i class="bi bi-unlock-fill"></i></button></span>
+    <span data-bs-toggle="tooltip" title="Delete"><button type="button" class="btn btn-outline-danger" id="delete" aria-label="Delete" data-action="@Url.Action("Delete")" disabled><i class="bi bi-trash"></i></button></span>
+    <span data-bs-toggle="tooltip" title="Delete unverified"><button type="button" class="btn btn-outline-danger" id="purge" aria-label="Delete unverified" data-action="@Url.Action("DeleteUnverified")" disabled><i class="bi bi-person-x"></i></button></span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle text-nowrap">
+      <thead><tr>
+        <th class="check"><input type="checkbox" class="form-check-input" id="all" aria-label="Select all"></th>
+        @foreach (var column in columns)
+        {
+            var active = Model.Sort == column.Key;
+            <th><a class="link-dark text-decoration-none" asp-action="Index" asp-route-sort="@column.Key" asp-route-desc="@(active && !Model.Desc)">@column.Title
+              @if (active) { <i class="bi bi-arrow-@(Model.Desc ? "down" : "up")"></i> }</a></th>
+        }
+      </tr></thead>
+      <tbody>
+        @foreach (var user in Model.Users)
+        {
+            <tr class="@(user.Status == UserStatus.Blocked ? "blocked" : "")">
+              <td class="check"><input type="checkbox" class="form-check-input row-check" name="ids" value="@user.Id" data-status="@user.Status" aria-label="Select @user.Email"></td>
+              <td>@user.Name</td><td>@user.Email</td>
+              <td>@if (user.LastLoginAt is { } at) { <time datetime="@at.ToString("yyyy-MM-ddTHH:mm:ssZ")">@at.ToString("u")</time> } else { <span>Never</span> }</td>
+              <td>@user.Status</td>
+            </tr>
+        }
+        @if (Model.Users.Count == 0) { <tr><td colspan="5" class="text-center text-secondary">No users yet.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+  <div class="modal" id="confirm" tabindex="-1" aria-labelledby="confirm-title">
+    <div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title h5" id="confirm-title">Delete users?</h2></div>
+      <div class="modal-body">This permanently removes the accounts.</div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-danger" id="confirm-ok">Delete</button></div>
+    </div></div>
+  </div>
+</form>

@@ -1,0 +1,25 @@
+<div class="row g-5 justify-content-center">
+  <section class="col-md-5">
+    <h1 class="mb-4">Sign in</h1>
+    <form asp-action="Login" method="post">
+      <label class="form-label" for="le">Email</label>
+      <input class="form-control mb-3" id="le" name="Email" type="email" required>
+      <label class="form-label" for="lp">Password</label>
+      <div class="input-group mb-3"><input class="form-control" id="lp" name="Password" type="password" required>
+        <button class="btn btn-outline-secondary" type="button" data-toggle="lp" aria-label="Show or hide password"><i class="bi bi-eye"></i></button></div>
+      <button class="btn btn-dark px-4">Sign in</button>
+      <a class="d-block mt-3 link-dark" href="#register">Create an account</a>
+    </form>
+  </section>
+  <section class="col-md-5 offset-md-1" id="register">
+    <h2 class="h1 mb-3">Create account</h2>
+    <p>Register to manage users. You can sign in before confirming your email.</p>
+    <form asp-action="Register" method="post">
+      <input class="form-control mb-3" name="Name" placeholder="Name" aria-label="Name" maxlength="100" required>
+      <input class="form-control mb-3" name="Email" type="email" placeholder="Email" aria-label="Email" required>
+      <input class="form-control mb-3" name="Password" type="password" placeholder="Password" aria-label="Password" required>
+      <input class="form-control mb-3" name="ConfirmPassword" type="password" placeholder="Confirm password" aria-label="Confirm password" required>
+      <button class="btn btn-dark px-4">Register</button>
+    </form>
+  </section>
+</div>
